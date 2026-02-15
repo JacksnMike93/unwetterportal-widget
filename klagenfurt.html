@@ -1,389 +1,189 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wetter Klagenfurt – Widget</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wetter Klagenfurt – Widget</title>
 
-  <!-- Font -->
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <style>
-    :root{
-      --text:#111827;
-      --border:#e5e7eb;
-      --muted: rgba(17,24,39,.75);
-      --badge-bg:#F2F2F2;
-      --badge-bd:#9ca3af;
-    }
+<style>
+:root{
+  --text:#111827;
+  --border:#e5e7eb;
+}
 
-    body{
-      margin:0;
-      font-family:'Source Sans Pro', Arial, sans-serif;
-      color:var(--text);
-      background:transparent;
-    }
+body{
+  margin:0;
+  font-family:'Source Sans Pro', Arial, sans-serif;
+  font-size:15px;
+  color:var(--text);
+}
 
-    /* Optional: etwas Luft außen, wenn du die Seite direkt öffnest */
-    .wrap{
-      padding: 10px;
-      box-sizing: border-box;
-    }
+.wrap{ padding:10px; box-sizing:border-box; }
 
-    .badge{
-      padding:4px 10px;
-      border-radius:999px;
-      font-size:14px;
-      font-weight:600;
-      line-height:1.1;
-      white-space:nowrap;
-      background:var(--badge-bg);
-      border:1.5px solid var(--badge-bd);
-      color:var(--text);
-      display:inline-block;
-    }
+.badge{
+  padding:5px 11px;
+  border-radius:999px;
+  font-size:15px;
+  font-weight:600;
+  background:#F2F2F2;
+  border:1.5px solid #9ca3af;
+  display:inline-block;
+}
 
-    .card{
-      background:#fff;
-      border:1px solid var(--border);
-      border-radius:12px;
-      padding:10px;
-      box-sizing:border-box;
-    }
+.card{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px;
+}
 
-    .muted{ opacity:.75; }
+table{
+  width:100%;
+  min-width:640px;
+  border-collapse:collapse;
+  font-size:15px;
+}
+th,td{ padding:8px 6px; }
+thead tr{ border-bottom:1px solid var(--border); text-align:left; }
 
-    table{
-      border-collapse:collapse;
-      width:100%;
-      min-width:640px;
-      font-size:14px;
-    }
-    thead tr{
-      text-align:left;
-      border-bottom:1px solid var(--border);
-    }
-    th, td{ padding:8px 6px; }
-  </style>
+.muted{ opacity:.75; }
+</style>
 </head>
 
 <body>
-  <div class="wrap">
-    <div id="wxPage" style="color:#111827;">
+<div class="wrap">
 
-      <!-- Header -->
-      <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px;">
-        <div>
-          <div style="font-size:22px; font-weight:700; line-height:1.1;">Wetter Klagenfurt</div>
-          <div id="wxUpdated" style="font-size:13px; opacity:.75;">Lade Daten …</div>
-        </div>
-        <div id="wxSource" style="font-size:13px; opacity:.75;">Daten: Open-Meteo</div>
-      </div>
-
-      <!-- Debug/Fehlerzeile -->
-      <div id="wxErr" style="margin-top:8px; font-size:12px; opacity:.85; color:#b91c1c;"></div>
-
-      <!-- Current summary -->
-      <div style="margin-top:12px; padding:12px 0; border-top:1px solid #e5e7eb; border-bottom:1px solid #e5e7eb;">
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <span class="badge" id="b-now">…</span>
-          <span class="badge" id="b-wind">…</span>
-          <span class="badge" id="b-sturm">Sturmrisiko …</span>
-          <span class="badge" id="b-gewitter">Gewitterrisiko …</span>
-        </div>
-
-        <div id="wxDesc" style="margin-top:10px; font-size:14px; line-height:1.35; opacity:.95;">
-          …
-        </div>
-      </div>
-
-      <!-- Next 12 hours -->
-      <div style="margin-top:16px;">
-        <div style="font-size:16px; font-weight:700;">Nächste 12 Stunden</div>
-        <div style="margin-top:8px; overflow:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Zeit</th>
-                <th>Wetter</th>
-                <th>Temp</th>
-                <th>Niederschl.</th>
-                <th>Böen</th>
-                <th>CAPE</th>
-              </tr>
-            </thead>
-            <tbody id="wx12h"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 9-day -->
-      <div style="margin-top:18px;">
-        <div style="font-size:16px; font-weight:700;">9-Tage-Prognose</div>
-        <div id="wx9d" style="
-          margin-top:10px;
-          display:grid;
-          grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-          gap:10px;
-        "></div>
-      </div>
-
-    </div>
+<!-- Header -->
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;">
+  <div>
+    <div style="font-size:22px;font-weight:700;">Wetter Klagenfurt</div>
+    <div id="wxUpdated" class="muted">Lade Daten …</div>
   </div>
+  <div class="muted">Daten: Open-Meteo</div>
+</div>
 
-  <script>
-  (function(){
-    // =========================
-    // Standort: Klagenfurt
-    // =========================
-    const LAT = 46.624;
-    const LON = 14.305;
-    const TZ  = "Europe/Vienna";
+<div id="wxErr" style="margin-top:6px;font-size:13px;color:#b91c1c;"></div>
 
-    // =========================
-    // Open-Meteo API Call
-    // =========================
-    const url =
-      "https://api.open-meteo.com/v1/forecast" +
-      `?latitude=${encodeURIComponent(LAT)}` +
-      `&longitude=${encodeURIComponent(LON)}` +
-      `&timezone=${encodeURIComponent(TZ)}` +
-      `&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m` +
-      `&hourly=temperature_2m,weather_code,precipitation_probability,wind_gusts_10m,cape` +
-      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max` +
-      `&forecast_days=9`;
+<!-- Current -->
+<div style="margin-top:12px;padding:12px 0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;">
+    <span class="badge" id="b-now">…</span>
+    <span class="badge" id="b-wind">…</span>
+    <span class="badge" id="b-sturm">…</span>
+    <span class="badge" id="b-gewitter">…</span>
+  </div>
+  <div id="wxDesc" style="margin-top:10px;line-height:1.35;">…</div>
+</div>
 
-    const elUpdated = document.getElementById("wxUpdated");
-    const elErr     = document.getElementById("wxErr");
-    const bNow      = document.getElementById("b-now");
-    const bWind     = document.getElementById("b-wind");
-    const bSturm    = document.getElementById("b-sturm");
-    const bGewitter = document.getElementById("b-gewitter");
-    const elDesc    = document.getElementById("wxDesc");
-    const el12h     = document.getElementById("wx12h");
-    const el9d      = document.getElementById("wx9d");
+<!-- 12h -->
+<div style="margin-top:16px;">
+  <div style="font-size:18px;font-weight:700;">Nächste 12 Stunden</div>
+  <div style="overflow:auto;margin-top:6px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Zeit</th><th>Wetter</th><th>Temp</th>
+          <th>Niederschl.</th><th>Böen</th><th>CAPE</th>
+        </tr>
+      </thead>
+      <tbody id="wx12h"></tbody>
+    </table>
+  </div>
+</div>
 
-    function pad(n){ return String(n).padStart(2,"0"); }
-    function fmtTime(iso){
-      const d = new Date(iso);
-      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-    function fmtDay(iso){
-      const d = new Date(iso);
-      const wd = ["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()];
-      return `${wd}, ${pad(d.getDate())}.${pad(d.getMonth()+1)}.`;
-    }
+<!-- 9 Tage -->
+<div style="margin-top:18px;">
+  <div style="font-size:18px;font-weight:700;">9-Tage-Prognose</div>
+  <div id="wx9d" style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;"></div>
+</div>
 
-    // WMO Weather Codes -> Text/Icon
-    function wmo(code){
-      if (code === 0) return {i:"☀️", t:"Klar"};
-      if (code === 1) return {i:"🌤️", t:"Überwiegend klar"};
-      if (code === 2) return {i:"⛅", t:"Teilweise bewölkt"};
-      if (code === 3) return {i:"☁️", t:"Bedeckt"};
-      if (code === 45 || code === 48) return {i:"🌫️", t:"Nebel"};
+</div>
 
-      if ([51,53,55].includes(code)) return {i:"🌦️", t:"Nieselregen"};
-      if ([56,57].includes(code)) return {i:"🌧️", t:"Gefrierender Nieselregen"};
+<script>
+(function(){
+const LAT=46.624, LON=14.305, TZ="Europe/Vienna";
 
-      if ([61,63,65].includes(code)) return {i:"🌧️", t:"Regen"};
-      if ([66,67].includes(code)) return {i:"🌧️", t:"Gefrierender Regen"};
+const url="https://api.open-meteo.com/v1/forecast"+
+`?latitude=${LAT}&longitude=${LON}&timezone=${TZ}`+
+"&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m"+
+"&hourly=temperature_2m,weather_code,precipitation_probability,wind_gusts_10m,cape"+
+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max"+
+"&forecast_days=9";
 
-      if ([71,73,75].includes(code)) return {i:"❄️", t:"Schnee"};
-      if (code === 77) return {i:"❄️", t:"Graupel"};
+const $=id=>document.getElementById(id);
+const risk=["KEINE","GERING","MITTEL","HOCH","SEHR HOCH"];
 
-      if ([80,81,82].includes(code)) return {i:"🌦️", t:"Regenschauer"};
-      if ([85,86].includes(code)) return {i:"🌨️", t:"Schneeschauer"};
+function wmo(c){
+if(c===0)return["☀️","Klar"];
+if(c<=2)return["⛅","Teilw. bewölkt"];
+if(c===3)return["☁️","Bedeckt"];
+if(c>=95)return["⛈️","Gewitter"];
+return["🌦️","Wechselhaft"];
+}
 
-      if (code === 95) return {i:"⛈️", t:"Gewitter"};
-      if ([96,99].includes(code)) return {i:"⛈️", t:"Gewitter mit Hagel"};
+function storm(g){
+if(!g)return 0;
+if(g<35)return 0;if(g<55)return 1;if(g<70)return 2;if(g<90)return 3;return 4;
+}
 
-      return {i:"🌡️", t:"Wetter"};
-    }
+function thunder(cape,pop,code){
+let s=0;
+if(code>=95)s=3;
+if(cape>600)s=Math.max(s,2);
+if(cape>1200)s=Math.max(s,3);
+if(pop>60)s=Math.max(s,2);
+return s;
+}
 
-    const riskTxt = ["KEINE","GERING","MITTEL","HOCH","SEHR HOCH"];
-    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function fmtT(t){let d=new Date(t);return d.getHours().toString().padStart(2,"0")+":00";}
 
-    // Sturmrisiko aus Böen (km/h)
-    function stormRiskFromGust(g){
-      if (g == null || Number.isNaN(g)) return 0;
-      if (g < 35) return 0;
-      if (g < 55) return 1;
-      if (g < 70) return 2;
-      if (g < 90) return 3;
-      return 4;
-    }
+async function load(){
+$("wxErr").textContent="";
+try{
+let r=await fetch(url); if(!r.ok) throw Error(r.status);
+let d=await r.json();
 
-    // Gewitterrisiko-Heuristik aus CAPE + PoP + Wettercode
-    function thunderRisk(cape, pop, code){
-      let score = 0;
+let cur=d.current;
+let wx=wmo(cur.weather_code);
 
-      if (code === 95) score = Math.max(score, 3);
-      if (code === 96 || code === 99) score = Math.max(score, 4);
+$("wxUpdated").textContent="Aktualisiert: "+new Date().toLocaleTimeString("de-AT");
+$("b-now").textContent=`${wx[0]} ${wx[1]} • ${Math.round(cur.temperature_2m)}°`;
+$("b-wind").textContent=`Wind ${Math.round(cur.wind_speed_10m)} km/h`;
+$("b-sturm").textContent=`Sturmrisiko: ${risk[storm(cur.wind_gusts_10m)]}`;
+$("b-gewitter").textContent=`Gewitterrisiko: ${risk[thunder(d.hourly.cape?.[0],d.hourly.precipitation_probability?.[0],cur.weather_code)]}`;
 
-      if (cape != null && !Number.isNaN(cape)){
-        if (cape >= 200) score = Math.max(score, 1);
-        if (cape >= 600) score = Math.max(score, 2);
-        if (cape >= 1200) score = Math.max(score, 3);
-        if (cape >= 2000) score = Math.max(score, 4);
-      }
+$("wxDesc").textContent=`Aktuelle Lage in Klagenfurt: ${wx[1]} bei rund ${Math.round(cur.temperature_2m)}°.`;
 
-      if (pop != null && !Number.isNaN(pop)){
-        if (pop >= 30) score = Math.max(score, 1);
-        if (pop >= 50) score = Math.max(score, 2);
-        if (pop >= 70) score = Math.max(score, 3);
-      }
+$("wx12h").innerHTML="";
+for(let i=0;i<12;i++){
+let tr=document.createElement("tr");
+tr.innerHTML=`<td>${fmtT(d.hourly.time[i])}</td>
+<td>${wmo(d.hourly.weather_code[i])[0]}</td>
+<td>${Math.round(d.hourly.temperature_2m[i])}°</td>
+<td>${d.hourly.precipitation_probability[i]??"—"}%</td>
+<td>${Math.round(d.hourly.wind_gusts_10m[i]??0)} km/h</td>
+<td>${Math.round(d.hourly.cape?.[i]??0)}</td>`;
+$("wx12h").appendChild(tr);
+}
 
-      return clamp(score, 0, 4);
-    }
+$("wx9d").innerHTML="";
+d.daily.time.forEach((t,i)=>{
+let c=document.createElement("div");
+let wx=wmo(d.daily.weather_code[i]);
+c.className="card";
+c.innerHTML=`<b>${t}</b><br>${wx[0]} ${wx[1]}<br>
+<span class="badge">${Math.round(d.daily.temperature_2m_max[i])}° / ${Math.round(d.daily.temperature_2m_min[i])}°</span>`;
+$("wx9d").appendChild(c);
+});
 
-    function setBadge(el, text){ el.textContent = text; }
+}catch(e){ $("wxErr").textContent="Fehler: "+e.message; }
+}
 
-    function safeArr(a, len){
-      return Array.isArray(a) ? a : new Array(len).fill(null);
-    }
-
-    function render12h(hourly){
-      el12h.innerHTML = "";
-
-      const now = Date.now();
-      const len = hourly.time?.length || 0;
-
-      const wxCode = safeArr(hourly.weather_code, len);
-      const tempA  = safeArr(hourly.temperature_2m, len);
-      const popA   = safeArr(hourly.precipitation_probability, len);
-      const gustA  = safeArr(hourly.wind_gusts_10m, len);
-      const capeA  = safeArr(hourly.cape, len);
-
-      let startIdx = 0;
-      for (let i=0;i<len;i++){
-        if (new Date(hourly.time[i]).getTime() >= now){
-          startIdx = i; break;
-        }
-      }
-      const endIdx = Math.min(startIdx + 12, len);
-
-      for (let i=startIdx; i<endIdx; i++){
-        const code = wxCode[i];
-        const wx = wmo(code);
-
-        const tr = document.createElement("tr");
-        tr.style.borderBottom = "1px solid #f3f4f6";
-        tr.innerHTML = `
-          <td>${fmtTime(hourly.time[i])}</td>
-          <td>${wx.i} ${wx.t}</td>
-          <td>${(tempA[i]==null? "—" : Math.round(tempA[i])+"°")}</td>
-          <td>${(popA[i]==null? "—" : popA[i]+"%")}</td>
-          <td>${(gustA[i]==null? "—" : Math.round(gustA[i])+" km/h")}</td>
-          <td>${(capeA[i]==null? "—" : Math.round(capeA[i]))}</td>
-        `;
-        el12h.appendChild(tr);
-      }
-    }
-
-    function render9d(daily){
-      el9d.innerHTML = "";
-      const len = daily.time?.length || 0;
-
-      for (let i=0;i<len;i++){
-        const wx = wmo(daily.weather_code?.[i]);
-        const tmax = daily.temperature_2m_max?.[i];
-        const tmin = daily.temperature_2m_min?.[i];
-        const psum = daily.precipitation_sum?.[i];
-        const gmax = daily.wind_gusts_10m_max?.[i];
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <div style="font-weight:700;">${fmtDay(daily.time[i])}</div>
-            <div style="font-size:18px;">${wx.i}</div>
-          </div>
-          <div class="muted" style="margin-top:4px;">${wx.t}</div>
-
-          <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
-            <span class="badge">🌡️ ${tmax==null||tmin==null ? "—" : `${Math.round(tmax)}° / ${Math.round(tmin)}°`}</span>
-            <span class="badge">🌧️ ${psum==null ? "—" : Math.round(psum)+" mm"}</span>
-            <span class="badge">🌬️ Böen ${gmax==null ? "—" : Math.round(gmax)+" km/h"}</span>
-          </div>
-        `;
-        el9d.appendChild(card);
-      }
-    }
-
-    function makeDesc(curWx, temp, gust, sturmLevel, gewLevel){
-      const parts = [];
-      parts.push(`${curWx.t} bei rund ${Math.round(temp)}° in Klagenfurt.`);
-
-      if (gust != null && !Number.isNaN(gust)){
-        parts.push(`Böen bis etwa ${Math.round(gust)} km/h → Sturmrisiko: ${riskTxt[sturmLevel]}.`);
-      } else {
-        parts.push(`Sturmrisiko: ${riskTxt[sturmLevel]}.`);
-      }
-
-      parts.push(`Gewitterrisiko: ${riskTxt[gewLevel]}.`);
-      parts.push(`Tipp: Schau in die 12-Stunden-Übersicht für die genaue Entwicklung im Tagesverlauf.`);
-      return parts.join(" ");
-    }
-
-    async function load(){
-      elErr.textContent = "";
-      try{
-        const res = await fetch(url, { cache:"no-store" });
-        if(!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-
-        const cur = data.current;
-        const curWx = wmo(cur.weather_code);
-
-        const temp = cur.temperature_2m;
-        const wind = cur.wind_speed_10m;
-        const gust = cur.wind_gusts_10m;
-
-        const hourly = data.hourly;
-        const len = hourly.time?.length || 0;
-
-        // nächster Stundenpunkt für Risiko
-        let idx0 = 0;
-        const now = Date.now();
-        for (let i=0;i<len;i++){
-          if (new Date(hourly.time[i]).getTime() >= now){ idx0 = i; break; }
-        }
-
-        const pop0  = hourly.precipitation_probability?.[idx0] ?? null;
-        const cape0 = hourly.cape?.[idx0] ?? null;
-        const code0 = hourly.weather_code?.[idx0] ?? cur.weather_code;
-
-        const sturmLevel = stormRiskFromGust(gust);
-        const gewLevel   = thunderRisk(cape0, pop0, code0);
-
-        elUpdated.textContent = `Zuletzt aktualisiert: ${new Date().toLocaleString("de-AT", { timeZone: TZ })}`;
-
-        setBadge(bNow, `${curWx.i} ${curWx.t} • ${Math.round(temp)}°`);
-        setBadge(bWind, `🌬️ Wind ${Math.round(wind)} km/h • Böen ${gust==null ? "—" : Math.round(gust)+" km/h"}`);
-        setBadge(bSturm, `🌬️ Sturmrisiko: ${riskTxt[sturmLevel]}`);
-        setBadge(bGewitter, `⛈️ Gewitterrisiko: ${riskTxt[gewLevel]}`);
-
-        elDesc.textContent = makeDesc(curWx, temp, gust, sturmLevel, gewLevel);
-
-        render12h(hourly);
-        render9d(data.daily);
-
-      } catch(e){
-        elUpdated.textContent = "Daten konnten nicht geladen werden.";
-        elErr.textContent = "Fehler: " + (e && e.message ? e.message : String(e));
-        bNow.textContent = "—";
-        bWind.textContent = "—";
-        bSturm.textContent = "Sturmrisiko —";
-        bGewitter.textContent = "Gewitterrisiko —";
-        elDesc.textContent = "Bitte später erneut versuchen.";
-        el12h.innerHTML = "";
-        el9d.innerHTML = "";
-      }
-    }
-
-    load();
-    setInterval(load, 15 * 60 * 1000);
-  })();
-  </script>
+load();
+setInterval(load,900000);
+})();
+</script>
 </body>
 </html>
